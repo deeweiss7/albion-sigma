@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Albion Sigma (Σ) — Player Tracker, Killboard &amp; Significado</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0b1120;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --rose: #fb7185;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(245, 158, 11, 0.14), transparent),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 56px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 40px 16px 36px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber-light);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 16px;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.18);
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--amber-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    h1 span { color: var(--amber-light); }
+    .lead {
+      max-width: 680px;
+      margin: 14px auto 24px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(245, 158, 11, 0.5); }
+    .btn-primary {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #020617;
+      border-color: transparent;
+    }
+    section { margin-bottom: 34px; }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .sym { color: var(--amber-light); font-family: ui-monospace, monospace; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card .sym-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 15px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber-light);
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val { font-family: ui-monospace, monospace; font-size: 1.35rem; font-weight: 900; margin-top: 4px; }
+    .amber { color: var(--amber-light); }
+    .rose { color: var(--rose); }
+    .sky { color: var(--sky); }
+    .emerald { color: var(--emerald); }
+    .violet { color: var(--violet); }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--amber-light); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="crest">Σ</div>
+      <div><span class="pill">Albion Online · Player Tracker &amp; Killboard</span></div>
+      <h1>ALBION <span>SIGMA</span></h1>
+      <p class="lead">
+        Rastreador moderno em Next.js 15, TypeScript, Tailwind CSS e Prisma/SQLite inspirado no clássico
+        dashboard <strong>Sigma / AlbionDB</strong> — com proxy multi-servidor anti-CORS (Americas, Europe e Asia),
+        análise de armas/builds e histórico persistente de guildas integrado ao ERP <strong>DWG Alliance OS</strong>.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/deeweiss7/albion-sigma" target="_blank" rel="noopener">Ver Código no GitHub</a>
+        <a class="btn" href="https://vercel.com/new/clone?repository-url=https://github.com/deeweiss7/albion-sigma" target="_blank" rel="noopener">Deploy Full-Stack na Vercel</a>
+      </div>
+    </header>
+
+    <section>
+      <h2><span class="sym">Σ</span> O que significa Sigma?</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="sym-badge">DB</div>
+          <h3>História no Albion Online</h3>
+          <p>O antigo projeto <strong>Sigma</strong> (dashboards no Sigma Computing / estilo AlbionDB) rastreava K/D Ratio, fama e histórico de guildas. Ficou inativo após mudanças e limites da API da Sandbox Interactive — motivo pelo qual construímos esta versão soberana.</p>
+        </div>
+        <div class="card">
+          <div class="sym-badge">Σ</div>
+          <h3>Somatório (Maiúscula)</h3>
+          <p>Na matemática, <strong>Σ</strong> agrega séries dispersas em um só indicador: Kill Fame, Death Fame, PvE (Royal, Outlands, Avalon), Gathering por recurso, Crafting e snapshots de guilda reunidos em um painel único.</p>
+        </div>
+        <div class="card">
+          <div class="sym-badge">σ</div>
+          <h3>Desvio-Padrão (Minúscula)</h3>
+          <p>Mede dispersão e detecta <em>outliers</em> estatísticos: destaques de performance em ZvZ/CTA e alertas de OPSEC (trocas rápidas de guilda, alts sem histórico e discrepância de IP).</p>
+        </div>
+        <div class="card">
+          <div class="sym-badge">6σ</div>
+          <h3>Six Sigma (Precisão ERP)</h3>
+          <p>Metodologia de qualidade (DMAIC) buscando variância mínima e zero defeito — aplicada aos fluxos de recrutamento, Lootsplit, Regear e forense Canary do <strong>DWG Alliance OS</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="sym">⚡</span> Benchmark Real Validado — <code>Deeweiss7</code> (Americas)</h2>
+      <p style="font-size:13px;color:var(--muted);">
+        Dados reais consultados via API oficial da Sandbox Interactive (<code>gameinfo.albiononline.com</code>) com persistência de snapshots em SQLite e ícones via <code>render.albiononline.com</code>.
+      </p>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Total Fame</div><div class="kpi-val amber">1,07B</div></div>
+        <div class="kpi"><div class="kpi-label">Kill Fame</div><div class="kpi-val rose">249,63M</div></div>
+        <div class="kpi"><div class="kpi-label">Death Fame</div><div class="kpi-val rose">335,03M</div></div>
+        <div class="kpi"><div class="kpi-label">PvE Fame</div><div class="kpi-val sky">692,19M</div></div>
+        <div class="kpi"><div class="kpi-label">Gathering Fame</div><div class="kpi-val emerald">2,66M</div></div>
+        <div class="kpi"><div class="kpi-label">Crafting Fame</div><div class="kpi-val violet">121,57M</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="sym">🛡</span> Comparativo do Ecossistema</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Plataforma</th>
+              <th>Status</th>
+              <th>Diferencial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sigma Clássico (Albion)</td>
+              <td>Inativo / Legado</td>
+              <td>Referência histórica para K/D e troca de guildas.</td>
+            </tr>
+            <tr>
+              <td>KillBoard#1 / Murder Ledger / Albion2D</td>
+              <td>Ativos (Terceiros)</td>
+              <td>Consultas públicas rápidas sem integração ao ERP privado da aliança.</td>
+            </tr>
+            <tr>
+              <td><strong>Albion Sigma Soberano (Este Repo)</strong></td>
+              <td>Ativo · Next.js + SQLite</td>
+              <td>Proxy AM/EU/AS, cache L1+L2, snapshots próprios e integração com <strong>DWG Alliance OS</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="sym">&gt;_</span> Como Rodar Localmente ou Incorporar no Google Sites</h2>
+      <p style="font-size:13px;color:var(--muted);">
+        <strong>Google Sites:</strong> em qualquer página do seu Google Sites, clique em <em>Inserir &rarr; Incorporar &rarr; Por URL</em> e cole <code>https://deeweiss7.github.io/albion-sigma/</code> (ou a URL do seu deploy na Vercel).
+      </p>
+      <pre>git clone https://github.com/deeweiss7/albion-sigma.git
+cd albion-sigma
+npm install
+npx prisma db push
+npm run dev</pre>
+    </section>
+
+    <footer>
+      Albion Sigma · Integrado ao DWG Alliance OS (FOEDUS / ORDO VELUM) · Dados via API pública Sandbox Interactive GmbH.
+    </footer>
+  </div>
+</body>
+</html>

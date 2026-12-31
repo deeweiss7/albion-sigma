@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model PlayerSnapshot {
+  id            Int      @id @default(autoincrement())
+  server        String
+  playerId      String
+  nickname      String
+  guildId       String?
+  guildName     String?
+  allianceId    String?
+  allianceName  String?
+  totalFame     BigInt
+  killFame      BigInt
+  deathFame     BigInt
+  pveFame       BigInt
+  gatheringFame BigInt
+  craftingFame  BigInt
+  timestamp     DateTime @default(now())
+
+  @@index([server, playerId, timestamp])
+  @@index([timestamp])
+}
+
+model ApiCache {
+  cacheKey  String   @id
+  payload   String
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+}
